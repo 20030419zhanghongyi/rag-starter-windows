@@ -1,0 +1,13 @@
+﻿collection_name: "lexing_docs_demo"
+persist_dir: "data/vector_db"
+
+chunk_size: 600
+chunk_overlap: 120
+
+top_k: 4
+score_threshold: 0.0
+
+embedding_dim: 384
+must_cite: true
+refuse_if_no_evidence: true
+output_schema: "v1"

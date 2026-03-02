@@ -1,0 +1,55 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual env / local env
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.cursor/
+.DS_Store
+Thumbs.db
+
+# Logs and temp
+*.log
+logs/
+tmp/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Model/vector/cache artifacts (rebuildable)
+data/vector_db/
+data/chroma_db/
+chroma/
+*.sqlite
+*.sqlite3
+*.bin
+*.faiss
+*.index
+
+# Optional local data with private content
+# Keep only samples/ in repo
+data/documents/
+
+# Torch / hf cache
+.cache/
+.huggingface/
+
+# Bytecode leftovers
+**/__pycache__/

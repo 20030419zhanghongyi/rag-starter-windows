@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexing AI - 理性看科技</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --accent-color: #38bdf8;
+            --bot-msg-bg: #334155;
+            --user-msg-bg: #0369a1;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            padding: 20px;
+            background: var(--card-bg);
+            border-bottom: 1px solid #334155;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        header h1 { margin: 0; font-size: 1.5rem; color: var(--accent-color); }
+        header p { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.7; }
+
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--user-msg-bg);
+            border-bottom-right-radius: 2px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: var(--bot-msg-bg);
+            border-bottom-left-radius: 2px;
+            border: 1px solid #475569;
+        }
+
+        .rag-badge {
+            font-size: 0.7rem;
+            background: #0ea5e9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        #input-area {
+            padding: 20px;
+            background: var(--card-bg);
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #334155;
+        }
+
+        input {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--accent-color); }
+
+        button {
+            background: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fa-solid fa-robot"></i> 小智 AI - Lexing Tech</h1>
+    <p><span class="status-dot"></span> 节点状态: 已连接 (Lexing-tech.cpolar.cn)</p>
+</header>
+
+<div id="chat-container">
+    <div class="message bot-message">
+        你好，我是你的私有 AI 助手。我已经加载了本地 RAG 知识库，随时准备为你分析文档。
+    </div>
+</div>
+
+<div id="input-area">
+    <input type="text" id="userInput" placeholder="输入问题，例如：介绍一下知识库里的内容..." onkeypress="if(event.keyCode==13) sendMessage()">
+    <button onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i> 发送</button>
+</div>
+
+<script>
+    // 配置区域
+    // 原来是 .cn，现在改为 .top
+    const API_BASE = "https://lexing-tech.cpolar.top";
+    const API_TOKEN = "aw2026"; 
+
+    const chatContainer = document.getElementById('chat-container');
+
+    function appendMessage(text, isUser, hasContext = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+        
+        if (!isUser && hasContext) {
+            const badge = document.createElement('span');
+            badge.className = 'rag-badge';
+            badge.innerHTML = '<i class="fa-solid fa-book"></i> 已检索私有知识库';
+            msgDiv.appendChild(badge);
+            msgDiv.appendChild(document.createElement('br'));
+        }
+        
+        const textNode = document.createElement('span');
+        textNode.innerText = text;
+        msgDiv.appendChild(textNode);
+        
+        chatContainer.appendChild(msgDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('userInput');
+        const question = input.value.trim();
+        if (!question) return;
+
+        appendMessage(question, true);
+        input.value = '';
+
+        try {
+            // 构造固定域名的请求
+            const url = `${API_BASE}/ask?question=${encodeURIComponent(question)}&token=${API_TOKEN}`;
+            const response = await fetch(url);
+            
+            if (!response.ok) throw new Error('网络响应异常');
+            
+            const data = await response.json();
+            
+            if (data.status === "success") {
+                appendMessage(data.answer, false, data.has_context);
+            } else {
+                appendMessage("错误: " + (data.detail || "未知异常"), false);
+            }
+        } catch (error) {
+            appendMessage("无法连接到本地算力节点，请检查 cpolar 是否在线。报告: " + error.message, false);
+        }
+    }
+</script>
+
+</body>
+</html>

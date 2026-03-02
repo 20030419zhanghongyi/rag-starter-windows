@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn
+mcp
+chromadb
+langchain
+langchain-community
+langchain-text-splitters
+PyYAML
+requests

@@ -1,0 +1,49 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Lexing RAG Service",
+      "version": "0.1.0"
+    },
+    "servers": [
+      {
+        "url": "https://lexing-tech.cpolar.top"
+      }
+    ],
+    "paths": {
+      "/ask": {
+        "get": {
+          "summary": "Ask Ai",
+          "description": "核心接口：接收问题，检索本地笔记，调用 DeepSeek 生成回答",
+          "operationId": "ask_ai_ask_get",
+          "parameters": [
+            {
+              "name": "question",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Question"
+              },
+              "description": "你想问的问题"
+            },
+            {
+              "name": "token",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Token",
+                "default": "aw2026"
+              },
+              "description": "访问令牌"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response"
+            }
+          }
+        }
+      }
+    }
+  }
